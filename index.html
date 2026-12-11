@@ -82,6 +82,22 @@ td .sub{color:var(--dim);font-size:11px}
  td>*{text-align:right}
  .toolbar .inp,select.inp{max-width:none;width:100%}
 }
+/* luxury header + tools nav */
+:root{--bg:#060608;--tx:#EDEAE3;--mu:rgba(237,234,227,0.58);--dim:rgba(237,234,227,0.4);--bd:rgba(255,255,255,0.07);--glass:rgba(255,255,255,0.025);--glass2:rgba(255,255,255,0.045);--ok:#5FD39E;--warn:#E5B567;--bad:#E86F6F;--info:#D8CFB8;--ch:#E6E2D8;--ch2:#C8C2B4;--ease:cubic-bezier(0.22,1,0.36,1)}
+html,body{font-family:-apple-system,BlinkMacSystemFont,"SF Pro Display","Inter",system-ui,sans-serif;font-variant-numeric:tabular-nums}
+header.glass{background:rgba(6,6,8,0.78);box-shadow:none;border-color:var(--bd)}
+header .t b{font-weight:560;letter-spacing:-0.025em;color:var(--ch);font-size:17px}
+header .t div{letter-spacing:0.04em}
+.btn{background:rgba(255,255,255,0.03);border-color:rgba(255,255,255,0.09);color:var(--ch2);box-shadow:none;transition:background .4s var(--ease),color .4s var(--ease),border-color .4s var(--ease)}
+.btn:hover{background:rgba(255,255,255,0.06);color:var(--ch);border-color:rgba(230,226,216,0.22)}
+.btn.primary{background:var(--ch);color:#060608}
+.tools-nav{flex:0 0 100%;display:flex;flex-wrap:wrap;align-items:center;gap:6px 4px;margin-top:2px;padding-top:10px;border-top:1px solid rgba(255,255,255,0.05)}
+.tools-label{margin-right:8px;color:var(--dim);font-size:10px;font-weight:600;letter-spacing:0.2em;text-transform:uppercase}
+.tools-nav a{display:inline-flex;align-items:center;padding:5px 11px;border-radius:999px;color:var(--mu);font-size:12px;font-weight:500;text-decoration:none;border:1px solid transparent;white-space:nowrap;transition:color .4s var(--ease),background .4s var(--ease),border-color .4s var(--ease)}
+.tools-nav a:hover,.tools-nav a:focus-visible{color:var(--ch);background:rgba(255,255,255,0.04);border-color:var(--bd);text-decoration:none;outline:none}
+.tools-nav a.current{color:var(--ch);border-color:rgba(230,226,216,0.22);background:rgba(230,226,216,0.05)}
+.tools-sep{width:1px;height:14px;background:var(--bd);margin:0 6px}
+@media(max-width:720px){.tools-nav{flex-wrap:nowrap;overflow-x:auto;scrollbar-width:none}.tools-nav a,.tools-label,.tools-sep{flex:none}}
 </style>
 </head>
 <body>
@@ -95,7 +111,7 @@ td .sub{color:var(--dim);font-size:11px}
   </form>
 </div>
 <div id="app" class="hidden">
-  <header class="glass">
+  <header class="glass" id="appHeader">
     <div class="t"><b id="hTitle">ARTS Supply Chain &amp; Production</b><div id="hSub"></div></div>
     <button class="btn" id="refreshBtn" type="button">Refresh</button>
     <button class="btn" id="lockBtn" type="button">Lock</button>
@@ -153,7 +169,7 @@ td .sub{color:var(--dim);font-size:11px}
     finally { btn.disabled = false; btn.textContent = "Unlock"; }
   });
   document.getElementById("lockBtn").addEventListener("click", function () {
-    PW = null; DATA = null; clear(document.getElementById("view"));
+    PW = null; DATA = null; clear(document.getElementById("view")); removeTools();
     document.getElementById("app").classList.add("hidden"); document.getElementById("lock").classList.remove("hidden"); pwIn.focus();
   });
   document.getElementById("refreshBtn").addEventListener("click", async function (e) {
@@ -161,11 +177,25 @@ td .sub{color:var(--dim);font-size:11px}
     try { DATA = await decrypt(PW); render(); } catch (x) { } b.textContent = "Refresh";
   });
 
+  const TOOLS = [["R&D & Agent Viewer","https://sz-sim24.github.io/sim95-agent-viewer/"],["Ops · simulation95.com/ops","https://simulation95.com/ops/"],["ARTS Supply Chain Tracker","https://sz-sim24.github.io/sim95-arts-supply-chain/",1],["Simulation95.com","https://simulation95.com/"],["Live Jobs","https://simulation95.com/jobs/"],0,["sim95","https://github.com/simulation95/sim95"],["wsp-replications","https://github.com/simulation95/wsp-replications"],["video-to-physics","https://github.com/simulation95/video-to-physics"]];
+  function removeTools() { document.querySelectorAll(".tools-nav").forEach(function (n) { n.remove(); }); }
+  function renderTools() {
+    removeTools();
+    const nav = el("nav", { class: "tools-nav", "aria-label": "Tools" }, [el("span", { class: "tools-label", text: "Tools" })]);
+    TOOLS.forEach(function (t) {
+      if (!t) { nav.appendChild(el("span", { class: "tools-sep" })); return; }
+      const a = el("a", { class: t[2] ? "current" : "", href: t[1], target: "_blank", rel: "noopener noreferrer", text: t[0] });
+      if (t[2]) a.setAttribute("aria-current", "page");
+      nav.appendChild(a);
+    });
+    document.getElementById("appHeader").appendChild(nav);
+  }
+
   function show() {
     document.getElementById("lock").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
     const p = DATA.project || {};
     document.getElementById("hSub").textContent = "Updated " + (p.updated_at_et || "") + " · " + (p.updated_at_paris || "");
-    render();
+    render(); renderTools();
   }
   const TABS = [["timeline", "Timeline"], ["suppliers", "Suppliers & RFQs"], ["bom", "BOM"], ["kit", "Build & Shop Kit"]];
   function render() {

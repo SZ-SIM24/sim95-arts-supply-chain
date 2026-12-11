@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow">
+<meta name="referrer" content="no-referrer">
+<link rel="icon" href="data:,">
+<meta http-equiv="Content-Security-Policy" content="default-src 'self'; script-src 'unsafe-inline'; style-src 'unsafe-inline'; img-src 'self' data:; connect-src 'self'; base-uri 'none'; form-action 'none'">
+<title>Simulation95 · ARTS Supply Chain</title>
+<style>
+:root{--bg:#050507;--glass:rgba(255,255,255,0.04);--glass2:rgba(255,255,255,0.07);--bd:rgba(255,255,255,0.10);--tx:#f2f2f5;--mu:rgba(242,242,245,0.58);--dim:rgba(242,242,245,0.38);
+--ok:#4ade80;--warn:#fbbf24;--bad:#f87171;--info:#7dd3fc;--vio:#c4b5fd;--r:18px}
+*{box-sizing:border-box}html,body{margin:0;background:var(--bg);color:var(--tx);font:14px/1.45 -apple-system,BlinkMacSystemFont,"SF Pro Text","Inter","Segoe UI",Roboto,sans-serif;-webkit-font-smoothing:antialiased}
+body{min-height:100vh;background:radial-gradient(1200px 600px at 10% -10%,rgba(125,211,252,0.07),transparent 60%),radial-gradient(900px 500px at 110% 10%,rgba(196,181,253,0.06),transparent 60%),var(--bg)}
+.glass{background:var(--glass);backdrop-filter:blur(22px) saturate(140%);-webkit-backdrop-filter:blur(22px) saturate(140%);border:1px solid var(--bd);border-radius:var(--r);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08),0 10px 30px rgba(0,0,0,0.35)}
+.hidden{display:none!important}
+a{color:var(--info);text-decoration:none}a:hover{text-decoration:underline}
+button,input,select{font:inherit;color:var(--tx)}
+.btn{background:var(--glass2);border:1px solid var(--bd);border-radius:999px;padding:7px 14px;cursor:pointer;box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
+.btn:hover{background:rgba(255,255,255,0.12)}
+.btn.primary{background:rgba(255,255,255,0.9);color:#050507;border-color:transparent;font-weight:600}
+/* lock */
+#lock{min-height:100vh;display:flex;align-items:center;justify-content:center;padding:24px}
+#lock .card{width:100%;max-width:380px;padding:30px}
+#lock h1{font-size:18px;margin:0 0 4px;font-weight:600;letter-spacing:-0.01em}
+#lock p{margin:0 0 20px;color:var(--mu);font-size:13px}
+.inp{width:100%;background:rgba(0,0,0,0.35);border:1px solid var(--bd);border-radius:12px;padding:11px 13px;outline:none}
+.inp:focus{border-color:rgba(255,255,255,0.28)}
+#lockErr{color:var(--bad);font-size:12px;min-height:18px;margin-top:8px}
+#lock .btn{width:100%;margin-top:6px;padding:10px}
+/* app */
+#app{max-width:1180px;margin:0 auto;padding:18px 16px 60px}
+header{display:flex;align-items:center;gap:12px;flex-wrap:wrap;padding:14px 18px;margin-bottom:14px}
+header .t{flex:1;min-width:200px}header .t b{font-size:15px;font-weight:600;letter-spacing:-0.01em}header .t div{color:var(--dim);font-size:12px}
+nav{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+nav button{background:transparent;border:1px solid transparent;border-radius:999px;padding:8px 14px;color:var(--mu);cursor:pointer}
+nav button.on{background:var(--glass2);border-color:var(--bd);color:var(--tx);box-shadow:inset 0 1px 0 rgba(255,255,255,0.08)}
+.sec{margin-bottom:14px;padding:16px 18px}
+.sec h2{margin:0 0 12px;font-size:13px;font-weight:600;color:var(--mu);text-transform:uppercase;letter-spacing:0.06em}
+.metrics{display:grid;grid-template-columns:repeat(4,1fr);gap:10px;margin-bottom:14px}
+.metric{padding:14px 16px}.metric .v{font-size:22px;font-weight:600;letter-spacing:-0.02em}.metric .l{color:var(--dim);font-size:11px;text-transform:uppercase;letter-spacing:0.06em;margin-top:2px}
+.summary{color:var(--mu);font-size:13px;margin:0}
+/* gantt */
+.gscale{display:grid;grid-template-columns:repeat(14,1fr);margin-left:220px;color:var(--dim);font-size:10px;margin-bottom:6px}
+.grow{display:grid;grid-template-columns:220px 1fr;align-items:center;gap:0;padding:8px 0;border-top:1px solid rgba(255,255,255,0.05);cursor:pointer}
+.grow .nm{padding-right:12px;font-size:13px}.grow .nm small{display:block;color:var(--dim);font-size:11px}
+.track{position:relative;height:26px;background:repeating-linear-gradient(90deg,rgba(255,255,255,0.035) 0 1px,transparent 1px calc(100%/14));border-radius:8px}
+.bar{position:absolute;top:3px;bottom:3px;border-radius:7px;border:1px solid rgba(255,255,255,0.18);box-shadow:inset 0 1px 0 rgba(255,255,255,0.25);display:flex;align-items:center;padding:0 8px;font-size:11px;white-space:nowrap;overflow:hidden}
+.gdet{grid-column:1/-1;margin-top:10px;display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.gdet div{font-size:12px;color:var(--mu)}.gdet b{color:var(--tx);font-weight:600;display:block;margin-bottom:3px;font-size:11px;text-transform:uppercase;letter-spacing:0.05em}
+ul.clean{margin:0;padding-left:16px}
+.pill{display:inline-block;font-size:10.5px;padding:2px 8px;border-radius:999px;border:1px solid var(--bd);background:rgba(255,255,255,0.05);white-space:nowrap;text-transform:uppercase;letter-spacing:0.04em}
+.p-ok{color:var(--ok);border-color:rgba(74,222,128,0.35);background:rgba(74,222,128,0.08)}
+.p-warn{color:var(--warn);border-color:rgba(251,191,36,0.35);background:rgba(251,191,36,0.08)}
+.p-bad{color:var(--bad);border-color:rgba(248,113,113,0.35);background:rgba(248,113,113,0.08)}
+.p-info{color:var(--info);border-color:rgba(125,211,252,0.35);background:rgba(125,211,252,0.08)}
+.p-vio{color:var(--vio);border-color:rgba(196,181,253,0.35);background:rgba(196,181,253,0.08)}
+.cards{display:grid;grid-template-columns:repeat(auto-fill,minmax(300px,1fr));gap:10px}
+.card{padding:14px 16px}.card h3{margin:0 0 6px;font-size:14px;font-weight:600}.card .meta{color:var(--mu);font-size:12px;margin:4px 0}
+.card .row{display:flex;gap:6px;flex-wrap:wrap;align-items:center;margin-top:8px}
+.bn .n{font-size:28px;font-weight:600;color:var(--dim);float:right;line-height:1}
+pre.email{white-space:pre-wrap;word-break:break-word;background:rgba(0,0,0,0.35);border:1px solid var(--bd);border-radius:12px;padding:12px;font:12px/1.5 ui-monospace,SFMono-Regular,Menlo,monospace;color:#e8e8ee;margin:10px 0 0;max-height:420px;overflow:auto}
+.toolbar{display:flex;gap:8px;flex-wrap:wrap;align-items:center;margin-bottom:12px}
+.toolbar .inp{max-width:280px;padding:8px 12px}
+select.inp{max-width:260px;padding:8px 12px;appearance:none}
+.fp{background:transparent;border:1px solid var(--bd);border-radius:999px;padding:6px 12px;color:var(--mu);cursor:pointer;font-size:12px}
+.fp.on{background:rgba(255,255,255,0.9);color:#050507;border-color:transparent}
+table{width:100%;border-collapse:collapse;font-size:12.5px}
+th{text-align:left;color:var(--dim);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:0.05em;padding:8px;border-bottom:1px solid var(--bd)}
+td{padding:9px 8px;border-bottom:1px solid rgba(255,255,255,0.05);vertical-align:top}
+td .sub{color:var(--dim);font-size:11px}
+.count{color:var(--dim);font-size:12px;margin-left:auto}
+.mono{font-family:ui-monospace,SFMono-Regular,Menlo,monospace;font-size:11.5px}
+@media (max-width:760px){
+ .metrics{grid-template-columns:repeat(2,1fr)}
+ .gscale{margin-left:0}.grow{grid-template-columns:1fr}.grow .nm{padding:0 0 6px}.gdet{grid-template-columns:1fr}
+ table thead{display:none}table,tbody,tr,td{display:block;width:100%}
+ tr{border:1px solid var(--bd);border-radius:14px;margin-bottom:8px;padding:6px 10px;background:rgba(255,255,255,0.02)}
+ td{border:none;padding:4px 0;display:flex;gap:10px;justify-content:space-between}
+ td::before{content:attr(data-l);color:var(--dim);font-size:11px;text-transform:uppercase;flex:0 0 90px}
+ td>*{text-align:right}
+ .toolbar .inp,select.inp{max-width:none;width:100%}
+}
+</style>
+</head>
+<body>
+<div id="lock">
+  <form class="card glass" id="lockForm" autocomplete="off">
+    <h1>Simulation95 · ARTS Supply Chain</h1>
+    <p>Private tracker. Enter password to decrypt.</p>
+    <input class="inp" id="pw" type="password" placeholder="Password" autocomplete="current-password" aria-label="Password">
+    <div id="lockErr"></div>
+    <button class="btn primary" id="unlockBtn" type="submit">Unlock</button>
+  </form>
+</div>
+<div id="app" class="hidden">
+  <header class="glass">
+    <div class="t"><b id="hTitle">ARTS Supply Chain &amp; Production</b><div id="hSub"></div></div>
+    <button class="btn" id="refreshBtn" type="button">Refresh</button>
+    <button class="btn" id="lockBtn" type="button">Lock</button>
+  </header>
+  <nav id="tabs"></nav>
+  <main id="view"></main>
+</div>
+<script>
+"use strict";
+(function () {
+  const DATA_URL = "data.enc.json";
+  let PW = null, DATA = null, TAB = "timeline";
+  const st = { supF: "all", bomF: "all", bomQ: "", bomSub: "", kitF: "all", open: {} };
+
+  function el(tag, attrs, kids) {
+    const n = document.createElement(tag);
+    if (attrs) for (const k in attrs) {
+      const v = attrs[k];
+      if (v === null || v === undefined || v === false) continue;
+      if (k === "class") n.className = v;
+      else if (k === "text") n.textContent = v;
+      else if (k.slice(0, 2) === "on") n.addEventListener(k.slice(2), v);
+      else n.setAttribute(k, v === true ? "" : String(v));
+    }
+    (Array.isArray(kids) ? kids : kids === undefined ? [] : [kids]).forEach(function (c) {
+      if (c === null || c === undefined || c === false) return;
+      n.appendChild(typeof c === "string" || typeof c === "number" ? document.createTextNode(String(c)) : c);
+    });
+    return n;
+  }
+  function clear(n) { while (n.firstChild) n.removeChild(n.firstChild); }
+  function b64(s) { const b = atob(s), u = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) u[i] = b.charCodeAt(i); return u; }
+  function safeUrl(u) { if (typeof u !== "string") return null; const m = u.trim().split(" ")[0]; return /^https:\/\//i.test(m) ? m : null; }
+  function money(v) { return typeof v === "number" ? "$" + v.toLocaleString("en-US", { minimumFractionDigits: v % 1 ? 2 : 0, maximumFractionDigits: 2 }) : (v || "—"); }
+  function k(v) { return "$" + (v / 1000).toFixed(1) + "K"; }
+
+  async function decrypt(pw) {
+    const r = await fetch(DATA_URL + "?t=" + Date.now(), { cache: "no-store" });
+    if (!r.ok) throw new Error("fetch " + r.status);
+    const blob = await r.json();
+    if (blob.v !== 1 || blob.kdf !== "PBKDF2-SHA256") throw new Error("format");
+    const base = await crypto.subtle.importKey("raw", new TextEncoder().encode(pw), "PBKDF2", false, ["deriveKey"]);
+    const key = await crypto.subtle.deriveKey({ name: "PBKDF2", salt: b64(blob.salt), iterations: blob.iterations, hash: "SHA-256" },
+      base, { name: "AES-GCM", length: 256 }, false, ["decrypt"]);
+    const pt = await crypto.subtle.decrypt({ name: "AES-GCM", iv: b64(blob.iv) }, key, b64(blob.ciphertext));
+    return JSON.parse(new TextDecoder().decode(pt));
+  }
+
+  const lockForm = document.getElementById("lockForm"), pwIn = document.getElementById("pw"), err = document.getElementById("lockErr"), btn = document.getElementById("unlockBtn");
+  lockForm.addEventListener("submit", async function (e) {
+    e.preventDefault(); err.textContent = ""; const pw = pwIn.value; if (!pw) return;
+    btn.disabled = true; btn.textContent = "Decrypting…";
+    try { DATA = await decrypt(pw); PW = pw; pwIn.value = ""; show(); }
+    catch (x) { err.textContent = (x && x.name === "OperationError") ? "Wrong password." : "Could not load data."; }
+    finally { btn.disabled = false; btn.textContent = "Unlock"; }
+  });
+  document.getElementById("lockBtn").addEventListener("click", function () {
+    PW = null; DATA = null; clear(document.getElementById("view"));
+    document.getElementById("app").classList.add("hidden"); document.getElementById("lock").classList.remove("hidden"); pwIn.focus();
+  });
+  document.getElementById("refreshBtn").addEventListener("click", async function (e) {
+    const b = e.currentTarget; b.textContent = "Refreshing…";
+    try { DATA = await decrypt(PW); render(); } catch (x) { } b.textContent = "Refresh";
+  });
+
+  function show() {
+    document.getElementById("lock").classList.add("hidden"); document.getElementById("app").classList.remove("hidden");
+    const p = DATA.project || {};
+    document.getElementById("hSub").textContent = "Updated " + (p.updated_at_et || "") + " · " + (p.updated_at_paris || "");
+    render();
+  }
+  const TABS = [["timeline", "Timeline"], ["suppliers", "Suppliers & RFQs"], ["bom", "BOM"], ["kit", "Build & Shop Kit"]];
+  function render() {
+    const nav = document.getElementById("tabs"); clear(nav);
+    TABS.forEach(function (t) {
+      let label = t[1];
+      if (t[0] === "bom") label += " (" + DATA.bom.length + ")";
+      if (t[0] === "kit") label += " (" + DATA.build_kit.length + ")";
+      nav.appendChild(el("button", { type: "button", class: TAB === t[0] ? "on" : "", "data-tab": t[0], onclick: function () { TAB = t[0]; render(); } }, label));
+    });
+    const v = document.getElementById("view"); clear(v);
+    ({ timeline: vTimeline, suppliers: vSuppliers, bom: vBom, kit: vKit })[TAB](v);
+  }
+
+  function statusPill(s) {
+    const m = { ready_to_start: "p-info", not_started: "", in_progress: "p-warn", done: "p-ok", blocked: "p-bad",
+      draft_ready: "p-vio", web_order: "p-info", quote_needed: "p-warn", cots_available: "p-ok", custom_fab: "p-vio", cots: "p-info", custom: "p-vio" };
+    return el("span", { class: "pill " + (m[s] || "") }, String(s || "").replace(/_/g, " "));
+  }
+
+  function vTimeline(v) {
+    const s = DATA.summary;
+    const maxW = Math.max(14, ...DATA.timeline_phases.map(function (p) { return p.week_end; }));
+    v.appendChild(el("div", { class: "metrics" }, [
+      el("div", { class: "metric glass" }, [el("div", { class: "v" }, k(s.est_system_usd_low) + "–" + k(s.est_system_usd_high)), el("div", { class: "l" }, "Total est. cost / 1 sys")]),
+      el("div", { class: "metric glass" }, [el("div", { class: "v" }, String(s.total_parts)), el("div", { class: "l" }, "BOM parts")]),
+      el("div", { class: "metric glass" }, [el("div", { class: "v" }, String(DATA.build_kit.length)), el("div", { class: "l" }, "Build kit")]),
+      el("div", { class: "metric glass" }, [el("div", { class: "v" }, "~" + maxW + " Weeks"), el("div", { class: "l" }, "Est. schedule")])
+    ]));
+    v.appendChild(el("section", { class: "sec glass" }, [el("h2", null, "What we're building"), el("p", { class: "summary" }, DATA.project.plain_english_summary),
+      el("div", { class: "row", style: "margin-top:10px;display:flex;gap:8px;flex-wrap:wrap" }, [
+        safeUrl(DATA.project.paper_url) ? el("a", { href: safeUrl(DATA.project.paper_url), target: "_blank", rel: "noopener noreferrer" }, "Paper ↗") : null,
+        safeUrl(DATA.project.repo_url) ? el("a", { href: safeUrl(DATA.project.repo_url), target: "_blank", rel: "noopener noreferrer" }, "Open-source repo + BOM ↗") : null,
+        el("span", { class: "pill p-warn" }, s.quotes_needed + " system lines need OEM quotes"),
+        el("span", { class: "pill" }, "5-sys pilot " + k(s.est_pilot_5_systems_usd_low) + "–" + k(s.est_pilot_5_systems_usd_high))])]));
+    const colors = ["rgba(125,211,252,0.35)", "rgba(248,113,113,0.32)", "rgba(74,222,128,0.30)", "rgba(251,191,36,0.30)", "rgba(196,181,253,0.35)"];
+    const scale = el("div", { class: "gscale" }); for (let i = 1; i <= maxW; i++) scale.appendChild(el("div", null, "W" + i));
+    scale.style.gridTemplateColumns = "repeat(" + maxW + ",1fr)";
+    const g = el("section", { class: "sec glass" }, [el("h2", null, maxW + "-week production & supply-chain timeline"), scale]);
+    DATA.timeline_phases.forEach(function (p, i) {
+      const open = !!st.open["ph" + i];
+      const bar = el("div", { class: "bar", style: "left:" + (p.week_start / maxW * 100) + "%;width:" + (Math.max(0.6, p.week_end - p.week_start) / maxW * 100) + "%;background:" + colors[i % 5] }, "wk " + p.week_start + "–" + p.week_end);
+      const row = el("div", { class: "grow", role: "button", tabindex: "0", onclick: function () { st.open["ph" + i] = !open; render(); } }, [
+        el("div", { class: "nm" }, [p.phase, el("small", null, [statusPill(p.status), " ", p.owner])]),
+        el("div", { class: "track" }, bar)]);
+      if (open) row.appendChild(el("div", { class: "gdet" }, [
+        el("div", null, [el("b", null, "Blockers"), el("ul", { class: "clean" }, (p.blockers || []).map(function (x) { return el("li", null, x); }))]),
+        el("div", null, [el("b", null, "Milestones"), el("ul", { class: "clean" }, (p.milestones || []).map(function (x) { return el("li", null, x); }))])]));
+      g.appendChild(row);
+    });
+    g.appendChild(el("div", { class: "sub", style: "color:var(--dim);font-size:11px;margin-top:8px" }, "Tap a phase for blockers & milestones. Weeks counted from RFQ approval; planning estimates."));
+    v.appendChild(g);
+    const SEV = { critical: "p-bad", high: "p-warn", watch: "p-info" };
+    v.appendChild(el("section", { class: "sec glass" }, [el("h2", null, "Top bottlenecks · critical path"),
+      el("div", { class: "cards" }, (DATA.bottlenecks || []).map(function (b, i) {
+        return el("div", { class: "card glass bn" }, [el("span", { class: "n" }, String(i + 1)), el("h3", null, b.title), el("span", { class: "pill " + (SEV[b.severity] || "") }, b.severity), el("div", { class: "meta", style: "margin-top:8px" }, b.detail)]);
+      }))]));
+  }
+
+  function copy(text, b) {
+    const done = function () { const o = b.textContent; b.textContent = "Copied ✓"; setTimeout(function () { b.textContent = o; }, 1400); };
+    if (navigator.clipboard && window.isSecureContext) navigator.clipboard.writeText(text).then(done, function () { fallback(); });
+    else fallback();
+    function fallback() { const t = el("textarea", { style: "position:fixed;opacity:0" }); t.value = text; document.body.appendChild(t); t.select(); try { document.execCommand("copy"); done(); } catch (e) { } document.body.removeChild(t); }
+  }
+  function vSuppliers(v) {
+    const sups = DATA.suppliers.slice();
+    if (DATA.author_outreach) sups.push(DATA.author_outreach);
+    const tb = el("div", { class: "toolbar" });
+    [["all", "All"], ["draft_ready", "RFQ Draft Ready"], ["web_order", "Web Order"]].forEach(function (f) {
+      tb.appendChild(el("button", { type: "button", class: "fp" + (st.supF === f[0] ? " on" : ""), onclick: function () { st.supF = f[0]; render(); } }, f[1]));
+    });
+    const list = sups.filter(function (s) { return st.supF === "all" || s.rfq_status === st.supF || (st.supF === "draft_ready" && s.rfq_status === "optional_draft"); });
+    tb.appendChild(el("span", { class: "count" }, list.length + " suppliers"));
+    v.appendChild(el("section", { class: "sec glass" }, [el("h2", null, "Suppliers & RFQs · drafts only, nothing sent"), tb,
+      el("div", { class: "cards" }, list.map(function (s, i) {
+        const key = "sup" + s.name, open = !!st.open[key];
+        const links = String(s.contact_or_portal || "").split("|").map(function (x) { return x.trim(); }).filter(Boolean);
+        const email = s.rfq_body ? "Subject: " + s.rfq_subject + "\n\n" + s.rfq_body : "";
+        const c = el("div", { class: "card glass" }, [
+          el("h3", null, s.name),
+          el("div", { class: "row" }, [statusPill(s.rfq_status === "optional_draft" ? "draft_ready" : s.rfq_status), el("span", { class: "pill" }, s.category)]),
+          el("div", { class: "meta" }, "Parts: " + (s.parts_covered || []).join(", ")),
+          el("div", { class: "meta" }, "Lead: " + (s.est_lead_time || "—")),
+          el("div", { class: "meta" }, links.map(function (l, j) {
+            const u = safeUrl(l.replace(/^alt\s+/i, "")); const lbl = l.replace(/^alt\s+/i, "alt: ").replace(/^https?:\/\/(www\.)?/, "");
+            return el("span", null, [j ? " · " : "", u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, lbl.split(" ")[0] + " ↗") : l]);
+          }))]);
+        if (email) {
+          c.appendChild(el("div", { class: "row" }, [
+            el("button", { type: "button", class: "btn", onclick: function () { st.open[key] = !open; render(); } }, open ? "Hide RFQ Email" : "View RFQ Email"),
+            el("button", { type: "button", class: "btn", onclick: function (e) { copy(email, e.currentTarget); } }, "Copy Email")]));
+          if (open) c.appendChild(el("pre", { class: "email" }, email));
+        }
+        return c;
+      }))]));
+  }
+
+  function vBom(v) {
+    const subs = Array.from(new Set(DATA.bom.map(function (b) { return b.subsystem.split(" / ")[0]; })));
+    const q = el("input", { class: "inp", type: "search", placeholder: "Search part, MPN, supplier…", value: st.bomQ, "aria-label": "Search BOM" });
+    const tb = el("div", { class: "toolbar" }, [q]);
+    [["all", "All"], ["cots", "COTS"], ["custom", "Custom"], ["quote_needed", "Quote Needed"]].forEach(function (f) {
+      tb.appendChild(el("button", { type: "button", class: "fp" + (st.bomF === f[0] ? " on" : ""), onclick: function () { st.bomF = f[0]; render(); } }, f[1]));
+    });
+    const sel = el("select", { class: "inp", "aria-label": "Subsystem" }, [el("option", { value: "" }, "All subsystems")].concat(subs.map(function (s) { return el("option", { value: s, selected: st.bomSub === s }, s); })));
+    sel.addEventListener("change", function () { st.bomSub = sel.value; render(); });
+    tb.appendChild(sel);
+    const cnt = el("span", { class: "count" }); tb.appendChild(cnt);
+    const tbody = el("tbody");
+    const table = el("table", null, [el("thead", null, el("tr", null, ["Part", "MPN", "Qty", "Type", "OEM / Supplier", "Est. unit", "Lead time", "Status", "Proof"].map(function (h) { return el("th", null, h); }))), tbody]);
+    function proof(b) {
+      const n = b.notes || "";
+      if (/2026-12-11/.test(n)) return el("span", { class: "pill p-ok", title: "Price/stock read from live vendor page 2026-12-11" }, "verified today");
+      if (typeof b.est_unit_usd === "number" && /quote/i.test(n) && b.type === "custom") return el("span", { class: "pill p-info", title: "From vendor quote documented in repo" }, "repo quote");
+      if (typeof b.est_unit_usd === "number") return el("span", { class: "pill p-info", title: "From authors' priced BOM (vendor pages 2026-11-02)" }, "paper BOM");
+      return el("span", { class: "pill p-warn", title: "No verified price yet" }, "TBD");
+    }
+    function fill() {
+      clear(tbody); const qq = st.bomQ.toLowerCase(); let n = 0;
+      DATA.bom.forEach(function (b) {
+        if (st.bomF === "cots" && b.type !== "cots") return;
+        if (st.bomF === "custom" && b.type !== "custom") return;
+        if (st.bomF === "quote_needed" && !(b.status === "quote_needed" || typeof b.est_unit_usd !== "number")) return;
+        if (st.bomSub && b.subsystem.split(" / ")[0] !== st.bomSub) return;
+        if (qq && [b.part_name, b.mpn, b.oem, b.supplier, b.id, b.subsystem].join(" ").toLowerCase().indexOf(qq) < 0) return;
+        n++;
+        const u = safeUrl(b.supplier_url);
+        tbody.appendChild(el("tr", { title: b.notes || "" }, [
+          el("td", { "data-l": "Part" }, el("div", null, [b.part_name, el("div", { class: "sub" }, b.id + " · " + b.subsystem)])),
+          el("td", { "data-l": "MPN", class: "mono" }, String(b.mpn)),
+          el("td", { "data-l": "Qty" }, String(b.qty)),
+          el("td", { "data-l": "Type" }, statusPill(b.type)),
+          el("td", { "data-l": "Supplier" }, u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, b.supplier + " ↗") : el("span", null, b.supplier)),
+          el("td", { "data-l": "Est. unit" }, money(b.est_unit_usd)),
+          el("td", { "data-l": "Lead" }, el("span", { class: "sub" }, b.lead_time)),
+          el("td", { "data-l": "Status" }, statusPill(b.status)),
+          el("td", { "data-l": "Proof" }, proof(b))]));
+      });
+      cnt.textContent = n + " / " + DATA.bom.length + " parts";
+    }
+    q.addEventListener("input", function () { st.bomQ = q.value; fill(); });
+    v.appendChild(el("section", { class: "sec glass" }, [el("h2", null, "Bill of materials · hover a row for source notes"), tb, table]));
+    fill();
+  }
+
+  function vKit(v) {
+    const C = [["all", "All"], ["Shop & Mechanical Tools", "Tools"], ["Electronics & Test Equipment", "Electronics / Test"], ["Consumables & Hardware Extras", "Consumables"], ["Spares Buffer", "Spares"]];
+    const tb = el("div", { class: "toolbar" });
+    C.forEach(function (f) { tb.appendChild(el("button", { type: "button", class: "fp" + (st.kitF === f[0] ? " on" : ""), onclick: function () { st.kitF = f[0]; render(); } }, f[1])); });
+    const list = DATA.build_kit.filter(function (x) { return st.kitF === "all" || x.category === st.kitF; });
+    tb.appendChild(el("span", { class: "count" }, list.length + " items"));
+    const tbody = el("tbody", null, list.map(function (x) {
+      const u = safeUrl(x.supplier_url);
+      return el("tr", null, [
+        el("td", { "data-l": "Item" }, el("div", null, [x.item, el("div", { class: "sub" }, x.category)])),
+        el("td", { "data-l": "Qty" }, String(x.qty)),
+        el("td", { "data-l": "Supplier" }, u ? el("a", { href: u, target: "_blank", rel: "noopener noreferrer" }, x.supplier + " ↗") : el("span", null, x.supplier)),
+        el("td", { "data-l": "Est. unit" }, money(x.est_unit_usd)),
+        el("td", { "data-l": "Why" }, el("span", { class: "sub" }, x.why_needed))]);
+    }));
+    v.appendChild(el("section", { class: "sec glass" }, [el("h2", null, "Build & shop kit · tools, test gear, consumables, spares"), tb,
+      el("table", null, [el("thead", null, el("tr", null, ["Item", "Qty", "Supplier", "Est. unit", "Why needed"].map(function (h) { return el("th", null, h); }))), tbody])]));
+  }
+  pwIn.focus();
+})();
+</script>
+</body>
+</html>
